@@ -68,9 +68,14 @@
             JoyPageSelector(
                 state = state,
                 isPageDuplicateEnabled = config.pages.enableDuplicates &amp;&amp; config.mode != Mode.readonly,
-                onDuplicate = { page, keepValues -&gt;
-                    navigator.duplicate(page, page.name, keepValues)
-                    config.events.onChange?.invoke(ComponentEvent.PageEvent.PageCreate(page = page))
+                onDuplicateNamed = { page, name, keepValues -&gt;
+                    // Report the copy, not the source page, and only when the copy was made.
+                    val copy = navigator.duplicate(page, name, keepValues) ?: return@JoyPageSelector
+                    config.events.onChange?.invoke(ComponentEvent.PageEvent.PageCreate(page = copy))
+                },
+                onRename = { page, name -&gt;
+                    val renamed = navigator.rename(page, name) ?: return@JoyPageSelector
+                    config.events.onChange?.invoke(ComponentEvent.PageEvent.PageUpdate(page = renamed))
                 },
                 onChange = { val page = navigator.navigate(it) ?: return@JoyPageSelector },
                 allowDeletingPages = config.pages.enableDeletes &amp;&amp; config.mode != Mode.readonly,
@@ -86,10 +91,14 @@
             JoyPageSelector(
                 state = state,
                 isPageDuplicateEnabled = isPageDuplicateEnabled &amp;&amp; mode != Mode.readonly,
-                onDuplicate = { page, keepValues -&gt;
-                    navigator.duplicate(page, page.name, keepValues)
-                    val component = ComponentEvent.PageEvent.PageCreate(page = page)
-                    onFieldChange?.invoke(component)
+                onDuplicateNamed = { page, name, keepValues -&gt;
+                    // Report the copy, not the source page, and only when the copy was made.
+                    val copy = navigator.duplicate(page, name, keepValues) ?: return@JoyPageSelector
+                    onFieldChange?.invoke(ComponentEvent.PageEvent.PageCreate(page = copy))
+                },
+                onRename = { page, name -&gt;
+                    val renamed = navigator.rename(page, name) ?: return@JoyPageSelector
+                    onFieldChange?.invoke(ComponentEvent.PageEvent.PageUpdate(page = renamed))
                 },
                 onChange = { val page = navigator.navigate(it) ?: return@JoyPageSelector },
                 allowDeletingPages = isPageDeleteEnabled &amp;&amp; mode != Mode.readonly,
