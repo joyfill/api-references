@@ -1,7 +1,6 @@
 $dokka.format:html-v1
 $dokka.linkExtension:html
-$dokka.location:////PointingToDeclaration/builder/[root]/index.html
-$dokka.location://json/#/PointingToDeclaration/builder/[root]/json.html
+
 module:api
 joyfill
 joyfill.internal.config
@@ -11,7 +10,6 @@ joyfill
 joyfill.factory.chart
 joyfill.table
 joyfill.table.internal
-templates
 module:compose
 joyfill
 joyfill.internal.components
